@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../login_screen.dart';
 import '../teacher/score_entry_screen.dart';
+import '../teacher/my_classes_screen.dart';
 
 class TeacherDashboard extends StatefulWidget {
   const TeacherDashboard({super.key});
@@ -16,7 +17,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
 
   final List<Widget> _pages = [
     const TeacherHomeTab(),
-    const MyClassesTab(),
+    const MyClassesScreen(),
     const ScoreEntryScreen(),
     const TeacherProfileTab(),
   ];
@@ -176,28 +177,7 @@ class TeacherHomeTab extends StatelessWidget {
   }
 }
 
-class MyClassesTab extends StatelessWidget {
-  const MyClassesTab({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.construction, size: 64, color: Colors.grey),
-          SizedBox(height: 16),
-          Text(
-            'Lớp học của tôi',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 8),
-          Text('Tính năng đang được phát triển'),
-        ],
-      ),
-    );
-  }
-}
 
 
 

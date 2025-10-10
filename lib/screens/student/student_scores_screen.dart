@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/score.dart';
 import '../../services/score_service.dart';
 import '../../services/auth_service.dart';
+import '../../utils/app_colors.dart';
 
 class StudentScoresScreen extends StatefulWidget {
   const StudentScoresScreen({super.key});
@@ -182,7 +183,7 @@ class _StudentScoresScreenState extends State<StudentScoresScreen> with SingleTi
             child: Text(
               weight.toString(),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.grey),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -194,8 +195,13 @@ class _StudentScoresScreenState extends State<StudentScoresScreen> with SingleTi
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        gradient: LinearGradient(
+          colors: [AppColors.primarySurface, AppColors.surface],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -244,27 +250,27 @@ class _StudentScoresScreenState extends State<StudentScoresScreen> with SingleTi
   Color _getSubjectColor(String subject) {
     switch (subject) {
       case 'Toán':
-        return Colors.blue;
+        return AppColors.subjectMath;
       case 'Văn':
-        return Colors.red;
+        return AppColors.subjectLiterature;
       case 'Anh':
-        return Colors.green;
+        return AppColors.subjectEnglish;
       case 'Lý':
-        return Colors.purple;
+        return AppColors.subjectPhysics;
       case 'Hóa':
-        return Colors.orange;
+        return AppColors.subjectChemistry;
       case 'Sinh':
-        return Colors.teal;
+        return AppColors.subjectBiology;
       default:
-        return Colors.grey;
+        return AppColors.subjectDefault;
     }
   }
 
   Color _getGradeColor(double score) {
-    if (score >= 8.0) return Colors.green;
-    if (score >= 6.5) return Colors.blue;
-    if (score >= 5.0) return Colors.orange;
-    return Colors.red;
+    if (score >= 8.0) return AppColors.gradeExcellent;
+    if (score >= 6.5) return AppColors.gradeGood;
+    if (score >= 5.0) return AppColors.gradeAverage;
+    return AppColors.gradePoor;
   }
 
   String _getGradeLevel(double score) {

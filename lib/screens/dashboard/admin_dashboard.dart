@@ -3,6 +3,9 @@ import '../../services/auth_service.dart';
 import '../../services/student_service.dart';
 import '../login_screen.dart';
 import '../student_management/student_list_screen.dart';
+import '../../utils/app_colors.dart';
+import '../../widgets/gradient_card.dart';
+import '../../widgets/animated_counter.dart';
 
 class AdminDashboard extends StatefulWidget {
   const AdminDashboard({super.key});
@@ -141,37 +144,37 @@ class AdminHomeTab extends StatelessWidget {
                   'Tổng học sinh',
                   stats['Tổng số']?.toString() ?? '0',
                   Icons.people,
-                  Colors.blue,
+                  AppColors.primary,
                 ),
                 _buildStatCard(
                   'Học sinh nam',
                   stats['Nam']?.toString() ?? '0',
                   Icons.male,
-                  Colors.green,
+                  AppColors.info,
                 ),
                 _buildStatCard(
                   'Học sinh nữ',
                   stats['Nữ']?.toString() ?? '0',
                   Icons.female,
-                  Colors.pink,
+                  AppColors.secondary,
                 ),
                 _buildStatCard(
                   'Khối 10',
                   stats['Khối 10']?.toString() ?? '0',
                   Icons.school,
-                  Colors.orange,
+                  AppColors.grade10,
                 ),
                 _buildStatCard(
                   'Khối 11',
                   stats['Khối 11']?.toString() ?? '0',
                   Icons.school,
-                  Colors.purple,
+                  AppColors.grade11,
                 ),
                 _buildStatCard(
                   'Khối 12',
                   stats['Khối 12']?.toString() ?? '0',
                   Icons.school,
-                  Colors.red,
+                  AppColors.grade12,
                 ),
               ],
             ),
@@ -182,38 +185,59 @@ class AdminHomeTab extends StatelessWidget {
   }
 
   Widget _buildStatCard(String title, String value, IconData icon, Color color) {
-    return Card(
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
+    return GradientCard(
+      colors: [
+        color.withOpacity(0.1),
+        color.withOpacity(0.05),
+        AppColors.surface,
+      ],
+      elevation: 6,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [color.withOpacity(0.3), color.withOpacity(0.1)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withOpacity(0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(
               icon,
-              size: 48,
+              size: 32,
               color: color,
             ),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
+          ),
+          const SizedBox(height: 12),
+          AnimatedCounter(
+            value: int.tryParse(value) ?? 0,
+            textStyle: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: color,
             ),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.grey,
-              ),
-              textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w500,
             ),
-          ],
-        ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

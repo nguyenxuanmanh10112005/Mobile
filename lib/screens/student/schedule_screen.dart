@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../utils/app_colors.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -103,8 +104,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.blue.shade50,
-        border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
+        gradient: LinearGradient(
+          colors: [AppColors.primarySurface, AppColors.surface],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,7 +126,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             'GVCN: Nguyễn Thị Lan',
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey.shade600,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -132,7 +137,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Widget _buildScheduleTable() {
     return DataTable(
       columnSpacing: 20,
-      headingRowColor: MaterialStateProperty.all(Colors.blue.shade100),
+      headingRowColor: MaterialStateProperty.all(AppColors.primarySurface),
       columns: [
         const DataColumn(
           label: Text(
@@ -161,9 +166,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   ),
                   Text(
                     _timeSlots[period] ?? '',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
-                      color: Colors.grey,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -200,31 +205,31 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Color _getSubjectColor(String subject) {
     switch (subject) {
       case 'Toán':
-        return Colors.blue;
+        return AppColors.subjectMath;
       case 'Văn':
-        return Colors.red;
+        return AppColors.subjectLiterature;
       case 'Anh':
-        return Colors.green;
+        return AppColors.subjectEnglish;
       case 'Lý':
-        return Colors.purple;
+        return AppColors.subjectPhysics;
       case 'Hóa':
-        return Colors.orange;
+        return AppColors.subjectChemistry;
       case 'Sinh':
-        return Colors.teal;
+        return AppColors.subjectBiology;
       case 'Sử':
-        return Colors.brown;
+        return AppColors.subjectHistory;
       case 'Địa':
-        return Colors.indigo;
+        return AppColors.subjectGeography;
       case 'GDCD':
-        return Colors.pink;
+        return AppColors.subjectCivics;
       case 'Thể dục':
-        return Colors.amber;
+        return AppColors.subjectPE;
       case 'Tin học':
-        return Colors.cyan;
+        return AppColors.subjectIT;
       case 'Hoạt động tập thể':
-        return Colors.lime;
+        return AppColors.secondary;
       default:
-        return Colors.grey;
+        return AppColors.subjectDefault;
     }
   }
 }

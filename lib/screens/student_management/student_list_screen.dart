@@ -3,6 +3,7 @@ import '../../models/student.dart';
 import '../../services/student_service.dart';
 import 'student_detail_screen.dart';
 import 'add_edit_student_screen.dart';
+import '../../utils/app_colors.dart';
 
 class StudentListScreen extends StatefulWidget {
   const StudentListScreen({super.key});
@@ -129,17 +130,39 @@ class _StudentListScreenState extends State<StudentListScreen> {
                           horizontal: 16,
                           vertical: 4,
                         ),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: _getGradeColor(student.className),
-                            child: Text(
-                              student.className.substring(0, 2),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.surface,
+                                _getGradeColor(student.className).withOpacity(0.05),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
                           ),
+                          child: ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    _getGradeColor(student.className),
+                                    _getGradeColor(student.className).withOpacity(0.8),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                student.className.substring(0, 2),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
                           title: Text(student.fullName),
                           subtitle: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,29 +188,30 @@ class _StudentListScreenState extends State<StudentListScreen> {
                               }
                             },
                             itemBuilder: (context) => [
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'edit',
                                 child: Row(
                                   children: [
-                                    Icon(Icons.edit, color: Colors.blue),
-                                    SizedBox(width: 8),
-                                    Text('Sửa'),
+                                    Icon(Icons.edit, color: AppColors.info),
+                                    const SizedBox(width: 8),
+                                    const Text('Sửa'),
                                   ],
                                 ),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'delete',
                                 child: Row(
                                   children: [
-                                    Icon(Icons.delete, color: Colors.red),
-                                    SizedBox(width: 8),
-                                    Text('Xóa'),
+                                    Icon(Icons.delete, color: AppColors.error),
+                                    const SizedBox(width: 8),
+                                    const Text('Xóa'),
                                   ],
                                 ),
                               ),
                             ],
                           ),
-                          onTap: () => _navigateToStudentDetail(student),
+                            onTap: () => _navigateToStudentDetail(student),
+                          ),
                         ),
                       );
                     },
@@ -203,9 +227,9 @@ class _StudentListScreenState extends State<StudentListScreen> {
   }
 
   Color _getGradeColor(String className) {
-    if (className.startsWith('10')) return Colors.green;
-    if (className.startsWith('11')) return Colors.orange;
-    if (className.startsWith('12')) return Colors.red;
-    return Colors.blue;
+    if (className.startsWith('10')) return AppColors.grade10;
+    if (className.startsWith('11')) return AppColors.grade11;
+    if (className.startsWith('12')) return AppColors.grade12;
+    return AppColors.primary;
   }
 }
