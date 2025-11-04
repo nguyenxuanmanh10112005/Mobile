@@ -137,7 +137,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Widget _buildScheduleTable() {
     return DataTable(
       columnSpacing: 20,
-      headingRowColor: MaterialStateProperty.all(AppColors.primarySurface),
+      headingRowColor: WidgetStateProperty.all(AppColors.primarySurface),
       columns: [
         const DataColumn(
           label: Text(

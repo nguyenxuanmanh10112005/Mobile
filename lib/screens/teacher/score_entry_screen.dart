@@ -26,7 +26,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen> {
   final List<String> _subjects = ['Toán', 'Văn', 'Anh', 'Lý', 'Hóa', 'Sinh', 'Sử', 'Địa'];
 
   List<Student> _students = [];
-  Map<String, TextEditingController> _scoreControllers = {};
+  final Map<String, TextEditingController> _scoreControllers = {};
 
   @override
   void initState() {
@@ -42,14 +42,19 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen> {
     super.dispose();
   }
 
-  void _loadStudents() {
-    setState(() {
-      _students = _studentService.getStudentsByClass(_getClassId(_selectedClass));
-      _scoreControllers.clear();
-      for (final student in _students) {
-        _scoreControllers[student.id] = TextEditingController();
-      }
-    });
+  Future<void> _loadStudents() async {
+    try {
+      final students = await _studentService.getStudentsByClass(_getClassId(_selectedClass));
+      setState(() {
+        _students = students;
+        _scoreControllers.clear();
+        for (final student in _students) {
+          _scoreControllers[student.id] = TextEditingController();
+        }
+      });
+    } catch (e) {
+      // Handle error
+    }
   }
 
   String _getClassId(String className) {
@@ -163,7 +168,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: _selectedClass,
+                    initialValue: _selectedClass,
                     decoration: const InputDecoration(
                       labelText: 'Lớp',
                       border: OutlineInputBorder(),
@@ -185,7 +190,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: _selectedSubject,
+                    initialValue: _selectedSubject,
                     decoration: const InputDecoration(
                       labelText: 'Môn học',
                       border: OutlineInputBorder(),
@@ -210,7 +215,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<ScoreType>(
-                    value: _selectedScoreType,
+                    initialValue: _selectedScoreType,
                     decoration: const InputDecoration(
                       labelText: 'Loại điểm',
                       border: OutlineInputBorder(),
@@ -231,7 +236,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: DropdownButtonFormField<Semester>(
-                    value: _selectedSemester,
+                    initialValue: _selectedSemester,
                     decoration: const InputDecoration(
                       labelText: 'Học kỳ',
                       border: OutlineInputBorder(),
@@ -315,7 +320,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen> {
         return '1 tiết';
       case ScoreType.midterm:
         return 'Giữa kỳ';
-      case ScoreType.final_exam:
+      case ScoreType.finalExam:
         return 'Cuối kỳ';
     }
   }

@@ -3,7 +3,7 @@ enum ScoreType {
   test15min, // Kiểm tra 15 phút
   test45min, // Kiểm tra 1 tiết
   midterm,   // Giữa kỳ
-  final_exam // Cuối kỳ
+  finalExam  // Cuối kỳ
 }
 
 enum Semester { first, second }
@@ -81,7 +81,7 @@ class Score {
         return '1 tiết';
       case ScoreType.midterm:
         return 'Giữa kỳ';
-      case ScoreType.final_exam:
+      case ScoreType.finalExam:
         return 'Cuối kỳ';
     }
   }

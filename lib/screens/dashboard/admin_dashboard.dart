@@ -3,6 +3,8 @@ import '../../services/auth_service.dart';
 import '../../services/student_service.dart';
 import '../login_screen.dart';
 import '../student_management/student_list_screen.dart';
+import '../teacher_management/teacher_list_screen.dart';
+import '../class_management/class_list_screen.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/gradient_card.dart';
 import '../../widgets/animated_counter.dart';
@@ -16,14 +18,13 @@ class AdminDashboard extends StatefulWidget {
 
 class _AdminDashboardState extends State<AdminDashboard> {
   final AuthService _authService = AuthService();
-  final StudentService _studentService = StudentService();
   int _selectedIndex = 0;
 
   final List<Widget> _pages = [
     const AdminHomeTab(),
     const StudentListScreen(),
-    const TeacherManagementTab(),
-    const ClassManagementTab(),
+    const TeacherListScreen(),
+    const ClassListScreen(),
     const StatisticsTab(),
   ];
 
@@ -62,6 +63,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         title: const Text('Quản trị viên'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         actions: [
+
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _logout,
@@ -104,14 +106,53 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 }
 
-class AdminHomeTab extends StatelessWidget {
+class AdminHomeTab extends StatefulWidget {
   const AdminHomeTab({super.key});
 
   @override
+  State<AdminHomeTab> createState() => _AdminHomeTabState();
+}
+
+class _AdminHomeTabState extends State<AdminHomeTab> {
+  final AuthService authService = AuthService();
+  final StudentService studentService = StudentService();
+  Map<String, int> stats = {};
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStatistics();
+  }
+
+  Future<void> _loadStatistics() async {
+    try {
+      final statistics = await studentService.getStudentStatistics();
+      setState(() {
+        stats = statistics;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final AuthService authService = AuthService();
-    final StudentService studentService = StudentService();
-    final stats = studentService.getStudentStatistics();
+    if (isLoading) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Đang tải dữ liệu...'),
+          ],
+        ),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -187,8 +228,8 @@ class AdminHomeTab extends StatelessWidget {
   Widget _buildStatCard(String title, String value, IconData icon, Color color) {
     return GradientCard(
       colors: [
-        color.withOpacity(0.1),
-        color.withOpacity(0.05),
+        color.withValues(alpha: 0.1),
+        color.withValues(alpha: 0.05),
         AppColors.surface,
       ],
       elevation: 6,
@@ -199,14 +240,14 @@ class AdminHomeTab extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [color.withOpacity(0.3), color.withOpacity(0.1)],
+                colors: [color.withValues(alpha: 0.3), color.withValues(alpha: 0.1)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.2),
+                  color: color.withValues(alpha: 0.2),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -243,51 +284,9 @@ class AdminHomeTab extends StatelessWidget {
   }
 }
 
-class TeacherManagementTab extends StatelessWidget {
-  const TeacherManagementTab({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.construction, size: 64, color: Colors.grey),
-          SizedBox(height: 16),
-          Text(
-            'Quản lý Giáo viên',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 8),
-          Text('Tính năng đang được phát triển'),
-        ],
-      ),
-    );
-  }
-}
 
-class ClassManagementTab extends StatelessWidget {
-  const ClassManagementTab({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.construction, size: 64, color: Colors.grey),
-          SizedBox(height: 16),
-          Text(
-            'Quản lý Lớp học',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 8),
-          Text('Tính năng đang được phát triển'),
-        ],
-      ),
-    );
-  }
-}
 
 class StatisticsTab extends StatelessWidget {
   const StatisticsTab({super.key});

@@ -38,9 +38,9 @@ class Teacher {
       'phone': phone,
       'email': email,
       'qualification': qualification,
-      'subjects': subjects,
-      'classIds': classIds,
-      'isActive': isActive,
+      'subjects': subjects.join(','),
+      'classIds': classIds.join(','),
+      'isActive': isActive ? 1 : 0,
     };
   }
 
@@ -55,9 +55,9 @@ class Teacher {
       phone: json['phone'],
       email: json['email'],
       qualification: json['qualification'],
-      subjects: List<String>.from(json['subjects']),
-      classIds: List<String>.from(json['classIds']),
-      isActive: json['isActive'] ?? true,
+      subjects: json['subjects'].toString().split(',').where((s) => s.isNotEmpty).toList(),
+      classIds: json['classIds'].toString().split(',').where((s) => s.isNotEmpty).toList(),
+      isActive: json['isActive'] == 1,
     );
   }
 }

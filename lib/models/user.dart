@@ -32,7 +32,7 @@ class User {
       'email': email,
       'phone': phone,
       'role': role.name,
-      'isActive': isActive,
+      'isActive': isActive ? 1 : 0,
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -46,7 +46,7 @@ class User {
       email: json['email'],
       phone: json['phone'],
       role: UserRole.values.firstWhere((e) => e.name == json['role']),
-      isActive: json['isActive'] ?? true,
+      isActive: json['isActive'] == 1,
       createdAt: DateTime.parse(json['createdAt']),
     );
   }

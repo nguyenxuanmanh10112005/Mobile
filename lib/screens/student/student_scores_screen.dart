@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/score.dart';
 import '../../services/score_service.dart';
-import '../../services/auth_service.dart';
+// import '../../services/auth_service.dart'; // Unused for now
 import '../../utils/app_colors.dart';
 
 class StudentScoresScreen extends StatefulWidget {
@@ -13,7 +13,7 @@ class StudentScoresScreen extends StatefulWidget {
 
 class _StudentScoresScreenState extends State<StudentScoresScreen> with SingleTickerProviderStateMixin {
   final ScoreService _scoreService = ScoreService();
-  final AuthService _authService = AuthService();
+  // final AuthService _authService = AuthService(); // Unused for now
   late TabController _tabController;
   
   List<Score> _semester1Scores = [];
@@ -34,11 +34,11 @@ class _StudentScoresScreenState extends State<StudentScoresScreen> with SingleTi
     super.dispose();
   }
 
-  void _loadScores() {
+  Future<void> _loadScores() async {
     // In real app, get student ID from current user
     const studentId = '1'; // Mock student ID
     
-    final allScores = _scoreService.getScoresByStudent(studentId);
+    final allScores = await _scoreService.getScoresByStudent(studentId);
     
     setState(() {
       _semester1Scores = allScores.where((s) => s.semester == Semester.first).toList();
@@ -107,44 +107,51 @@ class _StudentScoresScreenState extends State<StudentScoresScreen> with SingleTi
       itemBuilder: (context, index) {
         final subject = groupedScores.keys.elementAt(index);
         final scores = groupedScores[subject]!;
-        final average = _scoreService.calculateSubjectAverage('1', scores.first.subjectId, semester);
+        final averageFuture = _scoreService.calculateSubjectAverage('1', scores.first.subjectId, semester);
 
-        return Card(
-          margin: const EdgeInsets.only(bottom: 16),
-          child: ExpansionTile(
-            leading: CircleAvatar(
-              backgroundColor: _getSubjectColor(subject),
-              child: Text(
-                subject[0],
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-              ),
-            ),
-            title: Text(
-              subject,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              'Điểm TB: ${average.toStringAsFixed(1)} - ${_getGradeLevel(average)}',
-              style: TextStyle(
-                color: _getGradeColor(average),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    _buildScoreHeader(),
-                    const Divider(),
-                    ...scores.map((score) => _buildScoreRow(score)),
-                    const Divider(),
-                    _buildAverageRow(average),
-                  ],
+        return FutureBuilder<double>(
+          future: averageFuture,
+          builder: (context, snapshot) {
+            final average = snapshot.data ?? 0.0;
+            
+            return Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: ExpansionTile(
+                leading: CircleAvatar(
+                  backgroundColor: _getSubjectColor(subject),
+                  child: Text(
+                    subject[0],
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
                 ),
+                title: Text(
+                  subject,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  'Điểm TB: ${average.toStringAsFixed(1)} - ${_getGradeLevel(average)}',
+                  style: TextStyle(
+                    color: _getGradeColor(average),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        _buildScoreHeader(),
+                        const Divider(),
+                        ...scores.map((score) => _buildScoreRow(score)),
+                        const Divider(),
+                        _buildAverageRow(average),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -242,7 +249,7 @@ class _StudentScoresScreenState extends State<StudentScoresScreen> with SingleTi
       case ScoreType.test45min:
       case ScoreType.midterm:
         return 2.0;
-      case ScoreType.final_exam:
+      case ScoreType.finalExam:
         return 3.0;
     }
   }

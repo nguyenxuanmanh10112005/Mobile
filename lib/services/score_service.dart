@@ -1,83 +1,130 @@
 import '../models/score.dart';
+import '../database/database_helper.dart';
 
 class ScoreService {
   static final ScoreService _instance = ScoreService._internal();
   factory ScoreService() => _instance;
   ScoreService._internal();
 
-  final List<Score> _scores = [
-    // Student 1 - Nguyễn Văn An - Toán
-    Score(id: '1', studentId: '1', studentName: 'Nguyễn Văn An', subjectId: '1', subjectName: 'Toán', classId: '1', scoreType: ScoreType.oral, score: 8.5, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    Score(id: '2', studentId: '1', studentName: 'Nguyễn Văn An', subjectId: '1', subjectName: 'Toán', classId: '1', scoreType: ScoreType.test15min, score: 7.5, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    Score(id: '3', studentId: '1', studentName: 'Nguyễn Văn An', subjectId: '1', subjectName: 'Toán', classId: '1', scoreType: ScoreType.test45min, score: 8.0, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    Score(id: '4', studentId: '1', studentName: 'Nguyễn Văn An', subjectId: '1', subjectName: 'Toán', classId: '1', scoreType: ScoreType.midterm, score: 8.5, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    Score(id: '5', studentId: '1', studentName: 'Nguyễn Văn An', subjectId: '1', subjectName: 'Toán', classId: '1', scoreType: ScoreType.final_exam, score: 9.0, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    
-    // Student 1 - Nguyễn Văn An - Văn
-    Score(id: '6', studentId: '1', studentName: 'Nguyễn Văn An', subjectId: '2', subjectName: 'Văn', classId: '1', scoreType: ScoreType.oral, score: 9.0, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '3'),
-    Score(id: '7', studentId: '1', studentName: 'Nguyễn Văn An', subjectId: '2', subjectName: 'Văn', classId: '1', scoreType: ScoreType.test15min, score: 8.5, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '3'),
-    Score(id: '8', studentId: '1', studentName: 'Nguyễn Văn An', subjectId: '2', subjectName: 'Văn', classId: '1', scoreType: ScoreType.final_exam, score: 8.8, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '3'),
-    
-    // Student 2 - Trần Thị Bình - Toán
-    Score(id: '9', studentId: '2', studentName: 'Trần Thị Bình', subjectId: '1', subjectName: 'Toán', classId: '2', scoreType: ScoreType.oral, score: 7.5, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    Score(id: '10', studentId: '2', studentName: 'Trần Thị Bình', subjectId: '1', subjectName: 'Toán', classId: '2', scoreType: ScoreType.test15min, score: 8.0, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    Score(id: '11', studentId: '2', studentName: 'Trần Thị Bình', subjectId: '1', subjectName: 'Toán', classId: '2', scoreType: ScoreType.final_exam, score: 8.2, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    
-    // Student 3 - Lê Văn Cường - Toán
-    Score(id: '12', studentId: '3', studentName: 'Lê Văn Cường', subjectId: '1', subjectName: 'Toán', classId: '3', scoreType: ScoreType.oral, score: 9.5, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    Score(id: '13', studentId: '3', studentName: 'Lê Văn Cường', subjectId: '1', subjectName: 'Toán', classId: '3', scoreType: ScoreType.test15min, score: 9.0, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-    Score(id: '14', studentId: '3', studentName: 'Lê Văn Cường', subjectId: '1', subjectName: 'Toán', classId: '3', scoreType: ScoreType.final_exam, score: 9.2, semester: Semester.first, academicYear: 2024, createdAt: DateTime.now(), teacherId: '2'),
-  ];
+  final DatabaseHelper _dbHelper = DatabaseHelper();
 
-  List<Score> getAllScores() {
-    return List.from(_scores);
+  Future<List<Score>> getAllScores() async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'scores',
+      orderBy: 'createdAt DESC',
+    );
+
+    return List.generate(maps.length, (i) {
+      return Score.fromJson(maps[i]);
+    });
   }
 
-  List<Score> getScoresByStudent(String studentId) {
-    return _scores.where((score) => score.studentId == studentId).toList();
+  Future<List<Score>> getScoresByStudent(String studentId) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'scores',
+      where: 'studentId = ?',
+      whereArgs: [studentId],
+      orderBy: 'createdAt DESC',
+    );
+
+    return List.generate(maps.length, (i) {
+      return Score.fromJson(maps[i]);
+    });
   }
 
-  List<Score> getScoresByClass(String classId) {
-    return _scores.where((score) => score.classId == classId).toList();
+  Future<List<Score>> getScoresByClass(String classId) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'scores',
+      where: 'classId = ?',
+      whereArgs: [classId],
+      orderBy: 'createdAt DESC',
+    );
+
+    return List.generate(maps.length, (i) {
+      return Score.fromJson(maps[i]);
+    });
   }
 
-  List<Score> getScoresBySubject(String subjectId) {
-    return _scores.where((score) => score.subjectId == subjectId).toList();
+  Future<List<Score>> getScoresBySubject(String subjectId) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'scores',
+      where: 'subjectId = ?',
+      whereArgs: [subjectId],
+      orderBy: 'createdAt DESC',
+    );
+
+    return List.generate(maps.length, (i) {
+      return Score.fromJson(maps[i]);
+    });
   }
 
-  List<Score> getScoresByTeacher(String teacherId) {
-    return _scores.where((score) => score.teacherId == teacherId).toList();
+  Future<List<Score>> getScoresByTeacher(String teacherId) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'scores',
+      where: 'teacherId = ?',
+      whereArgs: [teacherId],
+      orderBy: 'createdAt DESC',
+    );
+
+    return List.generate(maps.length, (i) {
+      return Score.fromJson(maps[i]);
+    });
   }
 
-  List<Score> getScoresByStudentAndSubject(String studentId, String subjectId) {
-    return _scores.where((score) => 
-      score.studentId == studentId && score.subjectId == subjectId
-    ).toList();
+  Future<List<Score>> getScoresByStudentAndSubject(String studentId, String subjectId) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'scores',
+      where: 'studentId = ? AND subjectId = ?',
+      whereArgs: [studentId, subjectId],
+      orderBy: 'createdAt DESC',
+    );
+
+    return List.generate(maps.length, (i) {
+      return Score.fromJson(maps[i]);
+    });
   }
 
-  void addScore(Score score) {
-    _scores.add(score);
+  Future<void> addScore(Score score) async {
+    final db = await _dbHelper.database;
+    await db.insert('scores', score.toJson());
   }
 
-  void updateScore(Score updatedScore) {
-    final index = _scores.indexWhere((score) => score.id == updatedScore.id);
-    if (index != -1) {
-      _scores[index] = updatedScore;
-    }
+  Future<void> updateScore(Score updatedScore) async {
+    final db = await _dbHelper.database;
+    await db.update(
+      'scores',
+      updatedScore.toJson(),
+      where: 'id = ?',
+      whereArgs: [updatedScore.id],
+    );
   }
 
-  void deleteScore(String id) {
-    _scores.removeWhere((score) => score.id == id);
+  Future<void> deleteScore(String id) async {
+    final db = await _dbHelper.database;
+    await db.delete(
+      'scores',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
-  double calculateSubjectAverage(String studentId, String subjectId, Semester semester) {
-    final scores = _scores.where((score) => 
-      score.studentId == studentId && 
-      score.subjectId == subjectId && 
-      score.semester == semester
-    ).toList();
+  Future<double> calculateSubjectAverage(String studentId, String subjectId, Semester semester) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'scores',
+      where: 'studentId = ? AND subjectId = ? AND semester = ?',
+      whereArgs: [studentId, subjectId, semester.name],
+    );
 
-    if (scores.isEmpty) return 0.0;
+    if (maps.isEmpty) return 0.0;
+
+    final scores = List.generate(maps.length, (i) => Score.fromJson(maps[i]));
 
     // Calculate weighted average based on score types
     double totalWeightedScore = 0.0;
@@ -98,7 +145,7 @@ class ScoreService {
         case ScoreType.midterm:
           weight = 2.0;
           break;
-        case ScoreType.final_exam:
+        case ScoreType.finalExam:
           weight = 3.0;
           break;
       }
@@ -110,20 +157,19 @@ class ScoreService {
     return totalWeight > 0 ? totalWeightedScore / totalWeight : 0.0;
   }
 
-  double calculateOverallAverage(String studentId, Semester semester) {
-    final studentScores = getScoresByStudent(studentId)
-        .where((score) => score.semester == semester)
-        .toList();
+  Future<double> calculateOverallAverage(String studentId, Semester semester) async {
+    final studentScores = await getScoresByStudent(studentId);
+    final semesterScores = studentScores.where((score) => score.semester == semester).toList();
 
-    if (studentScores.isEmpty) return 0.0;
+    if (semesterScores.isEmpty) return 0.0;
 
     final subjectAverages = <String, double>{};
     
     // Get unique subjects for this student
-    final subjects = studentScores.map((s) => s.subjectId).toSet();
+    final subjects = semesterScores.map((s) => s.subjectId).toSet();
     
     for (final subjectId in subjects) {
-      subjectAverages[subjectId] = calculateSubjectAverage(studentId, subjectId, semester);
+      subjectAverages[subjectId] = await calculateSubjectAverage(studentId, subjectId, semester);
     }
 
     if (subjectAverages.isEmpty) return 0.0;
@@ -132,14 +178,18 @@ class ScoreService {
     return total / subjectAverages.length;
   }
 
-  Map<String, double> getClassAverages(String classId, Semester semester) {
-    final classScores = getScoresByClass(classId)
-        .where((score) => score.semester == semester)
-        .toList();
+  Future<Map<String, double>> getClassAverages(String classId, Semester semester) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'scores',
+      where: 'classId = ? AND semester = ?',
+      whereArgs: [classId, semester.name],
+    );
 
     final subjectAverages = <String, List<double>>{};
     
-    for (final score in classScores) {
+    for (final map in maps) {
+      final score = Score.fromJson(map);
       if (!subjectAverages.containsKey(score.subjectName)) {
         subjectAverages[score.subjectName] = [];
       }
@@ -155,15 +205,15 @@ class ScoreService {
     return result;
   }
 
-  List<Map<String, dynamic>> getTopStudentsBySubject(String subjectId, {int limit = 10}) {
-    final subjectScores = getScoresBySubject(subjectId);
+  Future<List<Map<String, dynamic>>> getTopStudentsBySubject(String subjectId, {int limit = 10}) async {
+    final subjectScores = await getScoresBySubject(subjectId);
     final studentAverages = <String, double>{};
 
     // Calculate average for each student
     final students = subjectScores.map((s) => s.studentId).toSet();
     for (final studentId in students) {
-      final avg1 = calculateSubjectAverage(studentId, subjectId, Semester.first);
-      final avg2 = calculateSubjectAverage(studentId, subjectId, Semester.second);
+      final avg1 = await calculateSubjectAverage(studentId, subjectId, Semester.first);
+      final avg2 = await calculateSubjectAverage(studentId, subjectId, Semester.second);
       studentAverages[studentId] = (avg1 + avg2) / 2;
     }
 

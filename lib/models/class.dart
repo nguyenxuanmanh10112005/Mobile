@@ -31,7 +31,7 @@ class SchoolClass {
       'academicYear': academicYear,
       'maxStudents': maxStudents,
       'currentStudents': currentStudents,
-      'isActive': isActive,
+      'isActive': isActive ? 1 : 0,
     };
   }
 
@@ -45,7 +45,7 @@ class SchoolClass {
       academicYear: json['academicYear'],
       maxStudents: json['maxStudents'] ?? 40,
       currentStudents: json['currentStudents'] ?? 0,
-      isActive: json['isActive'] ?? true,
+      isActive: json['isActive'] == 1,
     );
   }
 

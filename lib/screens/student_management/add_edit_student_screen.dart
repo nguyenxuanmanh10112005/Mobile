@@ -83,8 +83,23 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
     }
   }
 
-  void _saveStudent() {
+  Future<void> _saveStudent() async {
     if (_formKey.currentState!.validate() && _selectedDate != null) {
+      // Kiểm tra mã học sinh đã tồn tại (chỉ khi thêm mới)
+      if (!isEditing) {
+        final existingStudent = await _studentService.getStudentByCode(_studentCodeController.text);
+        if (existingStudent != null) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Mã số học sinh đã tồn tại. Vui lòng sử dụng mã khác.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return;
+        }
+      }
+
       final student = Student(
         id: widget.student?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
         studentCode: _studentCodeController.text,
@@ -101,20 +116,34 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
         academicYear: int.parse(_academicYearController.text),
       );
 
-      if (isEditing) {
-        _studentService.updateStudent(student);
+      try {
+        if (isEditing) {
+          await _studentService.updateStudent(student);
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Cập nhật học sinh thành công')),
+          );
+        } else {
+          await _studentService.addStudent(student);
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Thêm học sinh thành công')),
+          );
+        }
+
+        if (!mounted) return;
+        Navigator.pop(context, true);
+      } catch (e) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cập nhật học sinh thành công')),
-        );
-      } else {
-        _studentService.addStudent(student);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Thêm học sinh thành công')),
+          SnackBar(
+            content: Text('Lỗi: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
-
-      Navigator.pop(context, true);
     } else if (_selectedDate == null) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Vui lòng chọn ngày sinh')),
       );
@@ -129,6 +158,34 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
       '12A1': '7', '12A2': '8', '12A3': '9',
     };
     return classMap[className] ?? '1';
+  }
+
+  Future<void> _generateStudentCode() async {
+    // Tạo mã học sinh tự động: HS + năm + số thứ tự
+    final year = DateTime.now().year;
+    final allStudents = await _studentService.getAllStudents();
+    final nextNumber = allStudents.length + 1;
+    final newCode = 'HS${year}${nextNumber.toString().padLeft(3, '0')}';
+    
+    // Kiểm tra mã đã tồn tại chưa
+    final existing = await _studentService.getStudentByCode(newCode);
+    if (existing == null) {
+      setState(() {
+        _studentCodeController.text = newCode;
+      });
+    } else {
+      // Nếu đã tồn tại, thử với số tiếp theo
+      for (int i = nextNumber + 1; i <= nextNumber + 100; i++) {
+        final testCode = 'HS${year}${i.toString().padLeft(3, '0')}';
+        final testExisting = await _studentService.getStudentByCode(testCode);
+        if (testExisting == null) {
+          setState(() {
+            _studentCodeController.text = testCode;
+          });
+          break;
+        }
+      }
+    }
   }
 
   @override
@@ -151,26 +208,37 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
           child: Column(
             children: [
               _buildSection('Thông tin cơ bản', [
-                TextFormField(
-                  controller: _studentCodeController,
-                  decoration: const InputDecoration(
-                    labelText: 'Mã số học sinh *',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.badge),
-                  ),
-                  enabled: !isEditing,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Vui lòng nhập mã số học sinh';
-                    }
-                    if (!isEditing) {
-                      final existingStudent = _studentService.getStudentByCode(value);
-                      if (existingStudent != null) {
-                        return 'Mã số học sinh đã tồn tại';
-                      }
-                    }
-                    return null;
-                  },
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _studentCodeController,
+                        decoration: const InputDecoration(
+                          labelText: 'Mã số học sinh *',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.badge),
+                        ),
+                        enabled: !isEditing,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Vui lòng nhập mã số học sinh';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    if (!isEditing) ...[
+                      const SizedBox(width: 8),
+                      ElevatedButton.icon(
+                        onPressed: _generateStudentCode,
+                        icon: const Icon(Icons.auto_awesome, size: 16),
+                        label: const Text('Tự động'),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -208,7 +276,7 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
-                  value: _selectedGender,
+                  initialValue: _selectedGender,
                   decoration: const InputDecoration(
                     labelText: 'Giới tính',
                     border: OutlineInputBorder(),
@@ -322,7 +390,7 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
               const SizedBox(height: 24),
               _buildSection('Thông tin học tập', [
                 DropdownButtonFormField<String>(
-                  value: _classes.contains(_classNameController.text) ? _classNameController.text : null,
+                  initialValue: _classes.contains(_classNameController.text) ? _classNameController.text : null,
                   decoration: const InputDecoration(
                     labelText: 'Lớp học *',
                     border: OutlineInputBorder(),

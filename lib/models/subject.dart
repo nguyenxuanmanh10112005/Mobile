@@ -2,19 +2,15 @@ class Subject {
   final String id;
   final String subjectCode;
   final String subjectName;
-  final int credits;
-  final String description;
-  final bool isRequired;
-  final List<int> grades; // Khối lớp áp dụng (10, 11, 12)
+  final int grade;
+  final bool isActive;
 
   Subject({
     required this.id,
     required this.subjectCode,
     required this.subjectName,
-    required this.credits,
-    this.description = '',
-    this.isRequired = true,
-    required this.grades,
+    required this.grade,
+    this.isActive = true,
   });
 
   Map<String, dynamic> toJson() {
@@ -22,10 +18,8 @@ class Subject {
       'id': id,
       'subjectCode': subjectCode,
       'subjectName': subjectName,
-      'credits': credits,
-      'description': description,
-      'isRequired': isRequired,
-      'grades': grades,
+      'grade': grade,
+      'isActive': isActive ? 1 : 0,
     };
   }
 
@@ -34,10 +28,8 @@ class Subject {
       id: json['id'],
       subjectCode: json['subjectCode'],
       subjectName: json['subjectName'],
-      credits: json['credits'],
-      description: json['description'] ?? '',
-      isRequired: json['isRequired'] ?? true,
-      grades: List<int>.from(json['grades']),
+      grade: json['grade'],
+      isActive: json['isActive'] == 1,
     );
   }
 }

@@ -95,11 +95,13 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           break;
       }
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => dashboard),
-      );
-    } else {
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => dashboard),
+        );
+      }
+    } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Tên đăng nhập hoặc mật khẩu không đúng'),
@@ -135,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   position: _slideAnimation,
                   child: Card(
                 elevation: 12,
-                shadowColor: Colors.black.withOpacity(0.3),
+                shadowColor: Colors.black.withValues(alpha: 0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -258,12 +260,20 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(role),
-          Text(
-            credentials,
-            style: const TextStyle(
-              fontFamily: 'monospace',
-              color: Colors.grey,
+          Expanded(
+            flex: 2,
+            child: Text(role),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              credentials,
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                color: Colors.grey,
+                fontSize: 12,
+              ),
+              textAlign: TextAlign.end,
             ),
           ),
         ],

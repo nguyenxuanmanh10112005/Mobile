@@ -46,7 +46,7 @@ class Student {
       'classId': classId,
       'className': className,
       'academicYear': academicYear,
-      'isActive': isActive,
+      'isActive': isActive ? 1 : 0,
     };
   }
 
@@ -65,7 +65,7 @@ class Student {
       classId: json['classId'],
       className: json['className'],
       academicYear: json['academicYear'],
-      isActive: json['isActive'] ?? true,
+      isActive: json['isActive'] == 1,
     );
   }
 

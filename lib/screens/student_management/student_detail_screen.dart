@@ -15,6 +15,7 @@ class StudentDetailScreen extends StatelessWidget {
         builder: (context) => AddEditStudentScreen(student: student),
       ),
     );
+    if (!context.mounted) return;
     if (result == true) {
       Navigator.pop(context, true);
     }
@@ -48,7 +49,7 @@ class StudentDetailScreen extends StatelessWidget {
                       gradient: LinearGradient(
                         colors: [
                           _getGradeColor(student.className),
-                          _getGradeColor(student.className).withOpacity(0.8),
+                          _getGradeColor(student.className).withValues(alpha: 0.8),
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -56,7 +57,7 @@ class StudentDetailScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(50),
                       boxShadow: [
                         BoxShadow(
-                          color: _getGradeColor(student.className).withOpacity(0.3),
+                          color: _getGradeColor(student.className).withValues(alpha: 0.3),
                           blurRadius: 10,
                           offset: const Offset(0, 5),
                         ),
@@ -85,7 +86,7 @@ class StudentDetailScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: _getGradeColor(student.className).withOpacity(0.1),
+                      color: _getGradeColor(student.className).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: _getGradeColor(student.className)),
                     ),

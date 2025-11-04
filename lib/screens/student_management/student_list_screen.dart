@@ -15,7 +15,6 @@ class StudentListScreen extends StatefulWidget {
 class _StudentListScreenState extends State<StudentListScreen> {
   final StudentService _studentService = StudentService();
   final TextEditingController _searchController = TextEditingController();
-  List<Student> _students = [];
   List<Student> _filteredStudents = [];
 
   @override
@@ -31,17 +30,26 @@ class _StudentListScreenState extends State<StudentListScreen> {
     super.dispose();
   }
 
-  void _loadStudents() {
-    setState(() {
-      _students = _studentService.getAllStudents();
-      _filteredStudents = _students;
-    });
+  Future<void> _loadStudents() async {
+    try {
+      final students = await _studentService.getAllStudents();
+      setState(() {
+        _filteredStudents = students;
+      });
+    } catch (e) {
+      // Handle error
+    }
   }
 
-  void _filterStudents() {
-    setState(() {
-      _filteredStudents = _studentService.searchStudents(_searchController.text);
-    });
+  Future<void> _filterStudents() async {
+    try {
+      final filtered = await _studentService.searchStudents(_searchController.text);
+      setState(() {
+        _filteredStudents = filtered;
+      });
+    } catch (e) {
+      // Handle error
+    }
   }
 
   void _navigateToAddStudent() async {
@@ -81,9 +89,9 @@ class _StudentListScreenState extends State<StudentListScreen> {
               child: const Text('Hủy'),
             ),
             TextButton(
-              onPressed: () {
-                _studentService.deleteStudent(student.id);
-                _loadStudents();
+              onPressed: () async {
+                await _studentService.deleteStudent(student.id);
+                await _loadStudents();
                 Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Đã xóa học sinh thành công')),
@@ -136,7 +144,7 @@ class _StudentListScreenState extends State<StudentListScreen> {
                             gradient: LinearGradient(
                               colors: [
                                 AppColors.surface,
-                                _getGradeColor(student.className).withOpacity(0.05),
+                                _getGradeColor(student.className).withValues(alpha: 0.05),
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -149,7 +157,7 @@ class _StudentListScreenState extends State<StudentListScreen> {
                                 gradient: LinearGradient(
                                   colors: [
                                     _getGradeColor(student.className),
-                                    _getGradeColor(student.className).withOpacity(0.8),
+                                    _getGradeColor(student.className).withValues(alpha: 0.8),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(20),
